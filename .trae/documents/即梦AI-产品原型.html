@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>即梦AI视频生成 - 产品原型</title>
+<style>
+/* ========== Reset & Base ========== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary: #6C5CE7;
+  --primary-light: #A29BFE;
+  --primary-dark: #5A4BD1;
+  --accent: #FD79A8;
+  --accent-light: #FDCB6E;
+  --bg-dark: #0A0A1A;
+  --bg-card: #141428;
+  --bg-card-hover: #1A1A35;
+  --bg-input: #1E1E3A;
+  --border: #2D2D5E;
+  --text-primary: #FFFFFF;
+  --text-secondary: #A0A0C0;
+  --text-muted: #6C6C8A;
+  --success: #00B894;
+  --warning: #FDCB6E;
+  --gradient-1: linear-gradient(135deg, #6C5CE7, #A29BFE);
+  --gradient-2: linear-gradient(135deg, #FD79A8, #FDCB6E);
+  --gradient-3: linear-gradient(135deg, #6C5CE7, #FD79A8);
+  --shadow: 0 4px 20px rgba(108, 92, 231, 0.15);
+  --shadow-lg: 0 8px 40px rgba(108, 92, 231, 0.25);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: var(--primary-light); text-decoration: none; }
+a:hover { color: var(--accent); }
+
+/* ========== Navigation ========== */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: 64px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px;
+  background: rgba(10, 10, 26, 0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 20px; font-weight: 700; cursor: pointer;
+}
+.nav-logo .logo-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--gradient-3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.nav-links { display: flex; gap: 8px; }
+.nav-link {
+  padding: 8px 18px; border-radius: 20px; font-size: 14px; font-weight: 500;
+  color: var(--text-secondary); cursor: pointer; transition: all 0.3s;
+  border: none; background: none;
+}
+.nav-link:hover { color: var(--text-primary); background: rgba(108, 92, 231, 0.1); }
+.nav-link.active { color: var(--text-primary); background: var(--primary); }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.nav-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--gradient-2); display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.btn-primary {
+  padding: 8px 20px; border-radius: 20px; font-size: 14px; font-weight: 600;
+  background: var(--gradient-1); color: white; border: none; cursor: pointer;
+  transition: all 0.3s; box-shadow: 0 2px 10px rgba(108, 92, 231, 0.3);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+
+/* ========== Page Container ========== */
+.page { display: none; padding-top: 64px; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ========== PAGE 1: Homepage ========== */
+.hero {
+  position: relative; padding: 80px 32px 60px; text-align: center;
+  overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(ellipse at center, rgba(108, 92, 231, 0.15) 0%, transparent 60%);
+  animation: pulse 8s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+.hero-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px; border-radius: 20px; font-size: 13px;
+  background: rgba(108, 92, 231, 0.15); color: var(--primary-light);
+  border: 1px solid rgba(108, 92, 231, 0.3); margin-bottom: 24px;
+}
+.hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); animation: blink 2s infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.hero h1 { font-size: 48px; font-weight: 800; line-height: 1.2; margin-bottom: 16px; }
+.hero h1 .gradient-text { background: var(--gradient-3); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero p { font-size: 18px; color: var(--text-secondary); margin-bottom: 36px; line-height: 1.8; }
+.hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.btn-hero {
+  padding: 14px 36px; border-radius: 28px; font-size: 16px; font-weight: 600;
+  border: none; cursor: pointer; transition: all 0.3s;
+}
+.btn-hero.primary { background: var(--gradient-3); color: white; box-shadow: 0 4px 20px rgba(253, 121, 168, 0.3); }
+.btn-hero.primary:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(253, 121, 168, 0.4); }
+.btn-hero.secondary { background: rgba(108, 92, 231, 0.15); color: var(--primary-light); border: 1px solid rgba(108, 92, 231, 0.3); }
+.btn-hero.secondary:hover { background: rgba(108, 92, 231, 0.25); }
+
+/* Quick Create Bar */
+.quick-create {
+  max-width: 900px; margin: -20px auto 0; padding: 0 32px; position: relative; z-index: 2;
+}
+.quick-create-bar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-radius: var(--radius-lg);
+  background: var(--bg-card); border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+.quick-create-input {
+  flex: 1; padding: 12px 16px; border-radius: var(--radius);
+  background: var(--bg-input); border: 1px solid transparent;
+  color: var(--text-primary); font-size: 15px; outline: none;
+  transition: border-color 0.3s;
+}
+.quick-create-input::placeholder { color: var(--text-muted); }
+.quick-create-input:focus { border-color: var(--primary); }
+.quick-create-bar .btn-primary { white-space: nowrap; padding: 12px 28px; }
+
+/* Section Common */
+.section { padding: 60px 32px; max-width: 1200px; margin: 0 auto; }
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+.section-title { font-size: 24px; font-weight: 700; }
+.section-title span { color: var(--primary-light); }
+.section-more { font-size: 14px; color: var(--text-muted); cursor: pointer; }
+.section-more:hover { color: var(--primary-light); }
+
+/* Style Templates */
+.style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+.style-card {
+  position: relative; border-radius: var(--radius); overflow: hidden;
+  cursor: pointer; transition: all 0.3s; border: 2px solid transparent;
+  aspect-ratio: 16/10;
+}
+.style-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: var(--shadow); }
+.style-card-bg {
+  width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center;
+  padding: 12px;
+}
+.style-card-label {
+  padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); color: white;
+}
+.style-card .style-tag {
+  position: absolute; top: 8px; right: 8px; padding: 2px 8px; border-radius: 8px;
+  font-size: 10px; background: var(--accent); color: white;
+}
+
+/* Featured Works */
+.works-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.work-card {
+  border-radius: var(--radius-lg); overflow: hidden;
+  background: var(--bg-card); border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.3s;
+}
+.work-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--primary); }
+.work-thumb {
+  width: 100%; aspect-ratio: 16/9; position: relative; overflow: hidden;
+}
+.work-thumb-bg { width: 100%; height: 100%; }
+.work-thumb .play-btn {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 48px; height: 48px; border-radius: 50%;
+  background: rgba(0,0,0,0.5); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.3s;
+}
+.work-card:hover .play-btn { opacity: 1; }
+.play-btn svg { width: 20px; height: 20px; fill: white; margin-left: 2px; }
+.work-info { padding: 14px 16px; }
+.work-prompt { font-size: 13px; color: var(--text-secondary); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.work-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.work-author { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
+.work-author-avatar { width: 20px; height: 20px; border-radius: 50%; }
+.work-stats { display: flex; gap: 12px; font-size: 12px; color: var(--text-muted); }
+.work-stats span { display: flex; align-items: center; gap: 4px; }
+
+/* Stats Bar */
+.stats-bar {
+  display: flex; justify-content: center; gap: 60px; padding: 40px 32px;
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  margin: 0 32px;
+}
+.stat-item { text-align: center; }
+.stat-num { font-size: 32px; font-weight: 800; background: var(--gradient-3); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.stat-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+/* ========== PAGE 2: Video Generation ========== */
+.gen-page { display: flex; height: calc(100vh - 64px); }
+.gen-left {
+  flex: 1; padding: 24px; overflow-y: auto;
+  border-right: 1px solid var(--border);
+}
+.gen-right {
+  width: 420px; padding: 24px; overflow-y: auto;
+  background: rgba(20, 20, 40, 0.5);
+}
+
+/* Prompt Input */
+.prompt-section { margin-bottom: 24px; }
+.prompt-label { font-size: 14px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.prompt-label .icon { font-size: 16px; }
+.prompt-textarea {
+  width: 100%; min-height: 120px; padding: 16px;
+  border-radius: var(--radius); background: var(--bg-input);
+  border: 1px solid var(--border); color: var(--text-primary);
+  font-size: 15px; line-height: 1.6; resize: vertical; outline: none;
+  transition: border-color 0.3s;
+}
+.prompt-textarea:focus { border-color: var(--primary); }
+.prompt-textarea::placeholder { color: var(--text-muted); }
+.prompt-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.prompt-count { font-size: 12px; color: var(--text-muted); }
+.prompt-quality {
+  display: flex; align-items: center; gap: 8px; font-size: 12px;
+}
+.quality-bar { width: 80px; height: 4px; border-radius: 2px; background: var(--bg-input); overflow: hidden; }
+.quality-fill { height: 100%; border-radius: 2px; transition: width 0.5s, background 0.5s; }
+
+/* Smart Tags */
+.smart-tags { margin-bottom: 24px; }
+.smart-tags-header { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+.tags-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag {
+  padding: 5px 14px; border-radius: 16px; font-size: 12px;
+  background: rgba(108, 92, 231, 0.1); color: var(--primary-light);
+  border: 1px solid rgba(108, 92, 231, 0.2); cursor: pointer;
+  transition: all 0.2s;
+}
+.tag:hover { background: rgba(108, 92, 231, 0.2); border-color: var(--primary); }
+.tag.active { background: var(--primary); color: white; border-color: var(--primary); }
+.tag-category { font-size: 11px; color: var(--text-muted); margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 1px; }
+
+/* Reference Images */
+.ref-images { margin-bottom: 24px; }
+.ref-upload-row { display: flex; gap: 12px; }
+.ref-upload-box {
+  width: 100px; height: 100px; border-radius: var(--radius);
+  border: 2px dashed var(--border); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px;
+  cursor: pointer; transition: all 0.3s; font-size: 12px; color: var(--text-muted);
+}
+.ref-upload-box:hover { border-color: var(--primary); color: var(--primary-light); }
+.ref-upload-box .plus { font-size: 24px; }
+.ref-upload-box.filled {
+  border-style: solid; border-color: var(--primary);
+  background-size: cover; background-position: center;
+}
+.ref-upload-box.filled .plus, .ref-upload-box.filled span { display: none; }
+
+/* Style Selection */
+.style-select { margin-bottom: 24px; }
+.style-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+.style-scroll::-webkit-scrollbar { height: 4px; }
+.style-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.style-item {
+  flex-shrink: 0; width: 100px; border-radius: var(--radius-sm);
+  overflow: hidden; cursor: pointer; border: 2px solid transparent;
+  transition: all 0.3s;
+}
+.style-item:hover { border-color: var(--primary-light); }
+.style-item.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(108, 92, 231, 0.3); }
+.style-item-thumb { width: 100px; height: 60px; }
+.style-item-name { font-size: 11px; text-align: center; padding: 4px; color: var(--text-secondary); background: var(--bg-card); }
+
+/* Generate Button */
+.gen-btn-wrap { margin-bottom: 24px; }
+.btn-generate {
+  width: 100%; padding: 16px; border-radius: var(--radius);
+  font-size: 16px; font-weight: 700; border: none; cursor: pointer;
+  background: var(--gradient-3); color: white;
+  box-shadow: 0 4px 20px rgba(253, 121, 168, 0.3);
+  transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-generate:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(253, 121, 168, 0.4); }
+.btn-generate:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-generate .spinner {
+  width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Right Panel - Parameters */
+.param-section { margin-bottom: 24px; }
+.param-title { font-size: 14px; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.param-group { margin-bottom: 16px; }
+.param-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+.param-options { display: flex; gap: 8px; flex-wrap: wrap; }
+.param-option {
+  padding: 6px 14px; border-radius: var(--radius-sm); font-size: 13px;
+  background: var(--bg-input); border: 1px solid var(--border);
+  color: var(--text-secondary); cursor: pointer; transition: all 0.2s;
+}
+.param-option:hover { border-color: var(--primary-light); color: var(--text-primary); }
+.param-option.active { background: var(--primary); border-color: var(--primary); color: white; }
+.param-slider { width: 100%; margin-top: 4px; }
+.param-slider input[type="range"] {
+  width: 100%; height: 4px; -webkit-appearance: none; appearance: none;
+  background: var(--bg-input); border-radius: 2px; outline: none;
+}
+.param-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--primary); cursor: pointer;
+}
+.param-slider-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* Preview Area */
+.preview-area {
+  border-radius: var(--radius-lg); overflow: hidden;
+  background: var(--bg-card); border: 1px solid var(--border);
+}
+.preview-empty {
+  aspect-ratio: 16/9; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px;
+  color: var(--text-muted);
+}
+.preview-empty .icon { font-size: 48px; opacity: 0.3; }
+.preview-empty p { font-size: 14px; }
+.preview-video {
+  aspect-ratio: 16/9; position: relative;
+  background-size: cover; background-position: center;
+}
+.preview-video .video-controls {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 12px 16px; background: linear-gradient(transparent, rgba(0,0,0,0.8));
+  display: flex; align-items: center; gap: 12px;
+}
+.video-controls button {
+  background: none; border: none; color: white; cursor: pointer;
+  font-size: 16px; padding: 4px;
+}
+.video-progress { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.2); }
+.video-progress-fill { width: 35%; height: 100%; border-radius: 2px; background: var(--primary); }
+.video-time { font-size: 11px; color: rgba(255,255,255,0.7); }
+
+/* Progress State */
+.gen-progress {
+  aspect-ratio: 16/9; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 16px;
+  background: var(--bg-card);
+}
+.progress-ring { position: relative; width: 80px; height: 80px; }
+.progress-ring svg { transform: rotate(-90deg); }
+.progress-ring circle { fill: none; stroke-width: 4; }
+.progress-ring .bg { stroke: var(--border); }
+.progress-ring .fg { stroke: var(--primary); stroke-linecap: round; transition: stroke-dashoffset 0.5s; }
+.progress-percent { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 18px; font-weight: 700; }
+.progress-text { font-size: 14px; color: var(--text-secondary); }
+.progress-sub { font-size: 12px; color: var(--text-muted); }
+
+/* Action Buttons */
+.action-btns { display: flex; gap: 10px; margin-top: 16px; }
+.btn-action {
+  flex: 1; padding: 10px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 500; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-secondary);
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-action:hover { border-color: var(--primary-light); color: var(--text-primary); background: var(--bg-card-hover); }
+.btn-action.primary-action { background: var(--primary); border-color: var(--primary); color: white; }
+.btn-action.primary-action:hover { background: var(--primary-dark); }
+
+/* ========== PAGE 3: User Center ========== */
+.user-page { max-width: 1100px; margin: 0 auto; padding: 32px; }
+
+/* Profile Card */
+.profile-card {
+  display: flex; align-items: center; gap: 24px;
+  padding: 28px 32px; border-radius: var(--radius-lg);
+  background: var(--bg-card); border: 1px solid var(--border);
+  margin-bottom: 28px;
+}
+.profile-avatar {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: var(--gradient-3); display: flex; align-items: center; justify-content: center;
+  font-size: 32px; font-weight: 700; flex-shrink: 0;
+}
+.profile-info { flex: 1; }
+.profile-name { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.profile-id { font-size: 13px; color: var(--text-muted); }
+.profile-bio { font-size: 14px; color: var(--text-secondary); margin-top: 8px; }
+.profile-actions { display: flex; gap: 10px; }
+.btn-outline {
+  padding: 8px 20px; border-radius: 20px; font-size: 13px;
+  background: none; border: 1px solid var(--border); color: var(--text-secondary);
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-outline:hover { border-color: var(--primary-light); color: var(--text-primary); }
+
+/* Membership Card */
+.member-card {
+  padding: 24px 28px; border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #2D1B69, #1A0A3E);
+  border: 1px solid rgba(108, 92, 231, 0.3);
+  margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between;
+}
+.member-info { display: flex; align-items: center; gap: 16px; }
+.member-badge {
+  padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
+  background: var(--gradient-2); color: #1A0A3E;
+}
+.member-detail h3 { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+.member-detail p { font-size: 13px; color: var(--text-muted); }
+.member-usage { text-align: right; }
+.member-usage-num { font-size: 28px; font-weight: 800; color: var(--primary-light); }
+.member-usage-label { font-size: 12px; color: var(--text-muted); }
+.member-usage-bar { width: 120px; height: 4px; border-radius: 2px; background: rgba(108, 92, 231, 0.2); margin-top: 6px; }
+.member-usage-fill { width: 60%; height: 100%; border-radius: 2px; background: var(--gradient-1); }
+
+/* Stats Dashboard */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+.stat-card {
+  padding: 20px; border-radius: var(--radius); background: var(--bg-card);
+  border: 1px solid var(--border); text-align: center;
+}
+.stat-card-icon { font-size: 24px; margin-bottom: 8px; }
+.stat-card-num { font-size: 24px; font-weight: 700; }
+.stat-card-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.stat-card-change { font-size: 11px; color: var(--success); margin-top: 4px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+.tab {
+  padding: 10px 20px; font-size: 14px; font-weight: 500;
+  color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all 0.2s; background: none; border-top: none; border-left: none; border-right: none;
+}
+.tab:hover { color: var(--text-secondary); }
+.tab.active { color: var(--primary-light); border-bottom-color: var(--primary); }
+
+/* Works Gallery */
+.gallery-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.gallery-view-toggle { display: flex; gap: 4px; }
+.view-btn {
+  padding: 6px 10px; border-radius: var(--radius-sm); font-size: 14px;
+  background: none; border: 1px solid var(--border); color: var(--text-muted);
+  cursor: pointer; transition: all 0.2s;
+}
+.view-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+.gallery-sort { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+.gallery-sort select {
+  padding: 4px 8px; border-radius: 6px; background: var(--bg-input);
+  border: 1px solid var(--border); color: var(--text-secondary); font-size: 13px;
+}
+
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.gallery-item {
+  border-radius: var(--radius); overflow: hidden;
+  background: var(--bg-card); border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.3s; position: relative;
+}
+.gallery-item:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--primary); }
+.gallery-item-thumb { width: 100%; aspect-ratio: 16/9; }
+.gallery-item-overlay {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4); opacity: 0; transition: opacity 0.3s;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+}
+.gallery-item:hover .gallery-item-overlay { opacity: 1; }
+.overlay-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,0.2); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  border: none; color: white; cursor: pointer; font-size: 14px;
+  transition: all 0.2s;
+}
+.overlay-btn:hover { background: var(--primary); }
+.gallery-item-info { padding: 10px 12px; }
+.gallery-item-prompt { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gallery-item-meta { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--text-muted); }
+.gallery-item-status { padding: 2px 8px; border-radius: 8px; font-size: 10px; font-weight: 600; }
+.status-done { background: rgba(0, 184, 148, 0.15); color: var(--success); }
+.status-processing { background: rgba(108, 92, 231, 0.15); color: var(--primary-light); }
+
+/* ========== Responsive ========== */
+@media (max-width: 900px) {
+  .gen-page { flex-direction: column; }
+  .gen-right { width: 100%; border-right: none; border-top: 1px solid var(--border); }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero h1 { font-size: 32px; }
+  .stats-bar { gap: 30px; flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== Navigation ========== -->
+<nav class="navbar">
+  <div class="nav-logo" onclick="switchPage('home')">
+    <div class="logo-icon">✦</div>
+    <span>即梦AI</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" data-page="home" onclick="switchPage('home')">首页</button>
+    <button class="nav-link" data-page="generate" onclick="switchPage('generate')">创作工作台</button>
+    <button class="nav-link" data-page="user" onclick="switchPage('user')">个人中心</button>
+  </div>
+  <div class="nav-right">
+    <button class="btn-primary" onclick="switchPage('generate')">✦ 开始创作</button>
+    <div class="nav-avatar" onclick="switchPage('user')">U</div>
+  </div>
+</nav>
+
+<!-- ========== PAGE 1: Homepage ========== -->
+<div id="page-home" class="page active">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-badge"><span class="dot"></span> AI视频生成引擎已就绪</div>
+      <h1>用文字创造视频<br><span class="gradient-text">让每个想象都有画面</span></h1>
+      <p>输入一段描述，AI即刻为你生成高质量视频。无需拍摄、无需剪辑，<br>从灵感到作品，只需一步。</p>
+      <div class="hero-actions">
+        <button class="btn-hero primary" onclick="switchPage('generate')">✦ 立即创作</button>
+        <button class="btn-hero secondary">▶ 观看演示</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Create Bar -->
+  <div class="quick-create">
+    <div class="quick-create-bar">
+      <input class="quick-create-input" placeholder="描述你想要的视频，如：一只金色的凤凰在云海中翱翔..." onclick="switchPage('generate')">
+      <button class="btn-primary" onclick="switchPage('generate')">生成视频 ✦</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num">1,200万+</div><div class="stat-label">视频已生成</div></div>
+    <div class="stat-item"><div class="stat-num">50万+</div><div class="stat-label">活跃创作者</div></div>
+    <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">视频风格</div></div>
+    <div class="stat-item"><div class="stat-num">4K</div><div class="stat-label">最高分辨率</div></div>
+  </div>
+
+  <!-- Style Templates -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">🎨 热门<span>风格模板</span></div>
+      <div class="section-more">查看全部 →</div>
+    </div>
+    <div class="style-grid">
+      <div class="style-card" onclick="switchPage('generate')">
+        <div class="style-card-bg" style="background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);"><span class="style-card-label">🎬 电影大片</span></div>
+        <span class="style-tag">HOT</span>
+      </div>
+      <div class="style-card" onclick="switchPage('generate')">
+        <div class="style-card-bg" style="background: linear-gradient(135deg, #2d1b69, #6c5ce7, #a29bfe);"><span class="style-card-label">✨ 赛博朋克</span></div>
+      </div>
+      <div class="style-card" onclick="switchPage('generate')">
+        <div class="style-card-bg" style="background: linear-gradient(135deg, #e17055, #fdcb6e, #ffeaa7);"><span class="style-card-label">🌸 日系动漫</span></div>
+      </div>
+      <div class="style-card" onclick="switchPage('generate')">
+        <div class="style-card-bg" style="background: linear-gradient(135deg, #00b894, #00cec9, #81ecec);"><span class="style-card-label">🎨 水墨国风</span></div>
+      </div>
+      <div class="style-card" onclick="switchPage('generate')">
+        <div class="style-card-bg" style="background: linear-gradient(135deg, #636e72, #b2bec3, #dfe6e9);"><span class="style-card-label">📷 纪实摄影</span></div>
+      </div>
+      <div class="style-card" onclick="switchPage('generate')">
+        <div class="style-card-bg" style="background: linear-gradient(135deg, #fd79a8, #e84393, #6c5ce7);"><span class="style-card-label">🪄 蒸汽波</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured Works -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">🔥 精选<span>社区作品</span></div>
+      <div class="section-more">发现更多 →</div>
+    </div>
+    <div class="works-grid">
+      <div class="work-card">
+        <div class="work-thumb">
+          <div class="work-thumb-bg" style="background: linear-gradient(135deg, #0f3460, #533483, #e94560);"></div>
+          <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        </div>
+        <div class="work-info">
+          <div class="work-prompt">赛博朋克城市的雨夜，霓虹灯倒映在湿漉漉的街道上，飞行汽车穿梭于摩天大楼之间</div>
+          <div class="work-meta">
+            <div class="work-author"><div class="work-author-avatar" style="background: var(--gradient-1);"></div> 创作者小王</div>
+            <div class="work-stats"><span>❤️ 2.3k</span><span>🔗 856</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card">
+        <div class="work-thumb">
+          <div class="work-thumb-bg" style="background: linear-gradient(135deg, #00b894, #55efc4, #ffeaa7);"></div>
+          <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        </div>
+        <div class="work-info">
+          <div class="work-prompt">一只小鹿在清晨的森林中漫步，阳光透过树叶洒下金色光斑，电影级画面</div>
+          <div class="work-meta">
+            <div class="work-author"><div class="work-author-avatar" style="background: var(--gradient-2);"></div> 自然之眼</div>
+            <div class="work-stats"><span>❤️ 1.8k</span><span>🔗 623</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card">
+        <div class="work-thumb">
+          <div class="work-thumb-bg" style="background: linear-gradient(135deg, #fdcb6e, #e17055, #d63031);"></div>
+          <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        </div>
+        <div class="work-info">
+          <div class="work-prompt">一碗热气腾腾的日式拉面特写，筷子夹起面条，暖色调灯光，美食纪录片风格</div>
+          <div class="work-meta">
+            <div class="work-author"><div class="work-author-avatar" style="background: linear-gradient(135deg, #e17055, #fdcb6e);"></div> 美食猎人</div>
+            <div class="work-stats"><span>❤️ 3.1k</span><span>🔗 1.2k</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card">
+        <div class="work-thumb">
+          <div class="work-thumb-bg" style="background: linear-gradient(135deg, #a29bfe, #6c5ce7, #fd79a8);"></div>
+          <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        </div>
+        <div class="work-info">
+          <div class="work-prompt">古风仙侠场景，白衣剑客立于云端，周围仙鹤环绕，水墨画风格渲染</div>
+          <div class="work-meta">
+            <div class="work-author"><div class="work-author-avatar" style="background: linear-gradient(135deg, #a29bfe, #fd79a8);"></div> 墨染清风</div>
+            <div class="work-stats"><span>❤️ 4.5k</span><span>🔗 2.1k</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE 2: Video Generation ========== -->
+<div id="page-generate" class="page">
+  <div class="gen-page">
+    <!-- Left: Input Area -->
+    <div class="gen-left">
+      <!-- Prompt Input -->
+      <div class="prompt-section">
+        <div class="prompt-label"><span class="icon">✏️</span> 描述你想要的视频</div>
+        <textarea class="prompt-textarea" id="promptInput" placeholder="输入视频描述，如：一只金色的凤凰在云海中翱翔，电影级画面，暖色调光影...&#10;&#10;支持中英文混合输入，越详细生成效果越好" oninput="updatePromptQuality()">一只金色的凤凰在云海中翱翔，夕阳映照着绚烂的羽毛，电影级画面，暖色调光影</textarea>
+        <div class="prompt-footer">
+          <div class="prompt-count"><span id="charCount">38</span>/500</div>
+          <div class="prompt-quality">
+            <span>提示词质量：</span>
+            <div class="quality-bar"><div class="quality-fill" id="qualityFill" style="width: 75%; background: var(--success);"></div></div>
+            <span id="qualityText" style="color: var(--success);">强</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Smart Tags -->
+      <div class="smart-tags">
+        <div class="smart-tags-header">💡 智能推荐 — 点击添加到提示词</div>
+        <div class="tag-category">场景</div>
+        <div class="tags-row">
+          <span class="tag" onclick="addTag(this)">云海翻涌</span>
+          <span class="tag" onclick="addTag(this)">星空银河</span>
+          <span class="tag" onclick="addTag(this)">海底世界</span>
+          <span class="tag" onclick="addTag(this)">古城街巷</span>
+          <span class="tag" onclick="addTag(this)">未来都市</span>
+        </div>
+        <div class="tag-category">风格</div>
+        <div class="tags-row">
+          <span class="tag" onclick="addTag(this)">电影质感</span>
+          <span class="tag" onclick="addTag(this)">水墨画风</span>
+          <span class="tag" onclick="addTag(this)">赛博朋克</span>
+          <span class="tag" onclick="addTag(this)">宫崎骏风</span>
+          <span class="tag" onclick="addTag(this)">皮克斯3D</span>
+        </div>
+        <div class="tag-category">镜头</div>
+        <div class="tags-row">
+          <span class="tag" onclick="addTag(this)">航拍俯瞰</span>
+          <span class="tag" onclick="addTag(this)">特写镜头</span>
+          <span class="tag" onclick="addTag(this)">慢动作</span>
+          <span class="tag" onclick="addTag(this)">延时摄影</span>
+          <span class="tag" onclick="addTag(this)">跟随镜头</span>
+        </div>
+        <div class="tag-category">光影</div>
+        <div class="tags-row">
+          <span class="tag" onclick="addTag(this)">金色夕阳</span>
+          <span class="tag" onclick="addTag(this)">霓虹灯光</span>
+          <span class="tag" onclick="addTag(this)">逆光剪影</span>
+          <span class="tag" onclick="addTag(this)">丁达尔效应</span>
+        </div>
+      </div>
+
+      <!-- Reference Images -->
+      <div class="ref-images">
+        <div class="prompt-label"><span class="icon">🖼️</span> 参考图（可选）</div>
+        <div class="ref-upload-row">
+          <div class="ref-upload-box filled" style="background-image: url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect fill=%22%231a1a35%22 width=%22100%22 height=%22100%22/><text x=%2250%22 y=%2255%22 text-anchor=%22middle%22 fill=%22%236c5ce7%22 font-size=%2230%22>🦅</text></svg>');">
+            <span class="plus">+</span><span>上传</span>
+          </div>
+          <div class="ref-upload-box">
+            <span class="plus">+</span><span>上传</span>
+          </div>
+          <div class="ref-upload-box">
+            <span class="plus">+</span><span>上传</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Style Selection -->
+      <div class="style-select">
+        <div class="prompt-label"><span class="icon">🎨</span> 选择风格</div>
+        <div class="style-scroll">
+          <div class="style-item active" onclick="selectStyle(this)">
+            <div class="style-item-thumb" style="background: linear-gradient(135deg, #1a1a2e, #0f3460, #e94560);"></div>
+            <div class="style-item-name">电影大片</div>
+          </div>
+          <div class="style-item" onclick="selectStyle(this)">
+            <div class="style-item-thumb" style="background: linear-gradient(135deg, #2d1b69, #6c5ce7, #a29bfe);"></div>
+            <div class="style-item-name">赛博朋克</div>
+          </div>
+          <div class="style-item" onclick="selectStyle(this)">
+            <div class="style-item-thumb" style="background: linear-gradient(135deg, #e17055, #fdcb6e, #ffeaa7);"></div>
+            <div class="style-item-name">日系动漫</div>
+          </div>
+          <div class="style-item" onclick="selectStyle(this)">
+            <div class="style-item-thumb" style="background: linear-gradient(135deg, #00b894, #00cec9, #81ecec);"></div>
+            <div class="style-item-name">水墨国风</div>
+          </div>
+          <div class="style-item" onclick="selectStyle(this)">
+            <div class="style-item-thumb" style="background: linear-gradient(135deg, #636e72, #b2bec3, #dfe6e9);"></div>
+            <div class="style-item-name">纪实摄影</div>
+          </div>
+          <div class="style-item" onclick="selectStyle(this)">
+            <div class="style-item-thumb" style="background: linear-gradient(135deg, #fd79a8, #e84393, #6c5ce7);"></div>
+            <div class="style-item-name">蒸汽波</div>
+          </div>
+          <div class="style-item" onclick="selectStyle(this)">
+            <div class="style-item-thumb" style="background: linear-gradient(135deg, #ffeaa7, #fab1a0, #ff7675);"></div>
+            <div class="style-item-name">皮克斯3D</div>
+          </div>
+          <div class="style-item" onclick="selectStyle(this)">
+            <div class="style-item-thumb" style="background: linear-gradient(135deg, #0984e3, #74b9ff, #dfe6e9);"></div>
+            <div class="style-item-name">极简线条</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Parameters & Preview -->
+    <div class="gen-right">
+      <!-- Parameters -->
+      <div class="param-section">
+        <div class="param-title">⚙️ 生成参数</div>
+
+        <div class="param-group">
+          <div class="param-label">视频时长</div>
+          <div class="param-options">
+            <span class="param-option" onclick="selectParam(this)">3秒</span>
+            <span class="param-option active" onclick="selectParam(this)">5秒</span>
+            <span class="param-option" onclick="selectParam(this)">10秒</span>
+          </div>
+        </div>
+
+        <div class="param-group">
+          <div class="param-label">画面比例</div>
+          <div class="param-options">
+            <span class="param-option active" onclick="selectParam(this)">16:9</span>
+            <span class="param-option" onclick="selectParam(this)">9:16</span>
+            <span class="param-option" onclick="selectParam(this)">1:1</span>
+            <span class="param-option" onclick="selectParam(this)">4:3</span>
+          </div>
+        </div>
+
+        <div class="param-group">
+          <div class="param-label">帧率</div>
+          <div class="param-options">
+            <span class="param-option" onclick="selectParam(this)">24fps</span>
+            <span class="param-option active" onclick="selectParam(this)">30fps</span>
+            <span class="param-option" onclick="selectParam(this)">60fps</span>
+          </div>
+        </div>
+
+        <div class="param-group">
+          <div class="param-label">运动强度</div>
+          <div class="param-slider">
+            <input type="range" min="0" max="100" value="50">
+            <div class="param-slider-labels"><span>低</span><span>中</span><span>高</span></div>
+          </div>
+        </div>
+
+        <div class="param-group">
+          <div class="param-label">镜头运动</div>
+          <div class="param-options">
+            <span class="param-option active" onclick="selectParam(this)">无</span>
+            <span class="param-option" onclick="selectParam(this)">推</span>
+            <span class="param-option" onclick="selectParam(this)">拉</span>
+            <span class="param-option" onclick="selectParam(this)">摇</span>
+            <span class="param-option" onclick="selectParam(this)">跟</span>
+          </div>
+        </div>
+
+        <div class="param-group">
+          <div class="param-label">生成数量</div>
+          <div class="param-options">
+            <span class="param-option active" onclick="selectParam(this)">1个</span>
+            <span class="param-option" onclick="selectParam(this)">2个</span>
+            <span class="param-option" onclick="selectParam(this)">4个</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Generate Button -->
+      <div class="gen-btn-wrap">
+        <button class="btn-generate" id="genBtn" onclick="startGeneration()">
+          ✦ 生成视频
+        </button>
+      </div>
+
+      <!-- Preview Area -->
+      <div class="preview-area" id="previewArea">
+        <!-- Empty State -->
+        <div class="preview-empty" id="previewEmpty">
+          <div class="icon">🎬</div>
+          <p>视频将在这里预览</p>
+          <p style="font-size: 12px; color: var(--text-muted);">输入提示词并点击生成</p>
+        </div>
+        <!-- Progress State (hidden by default) -->
+        <div class="gen-progress" id="previewProgress" style="display: none;">
+          <div class="progress-ring">
+            <svg width="80" height="80">
+              <circle class="bg" cx="40" cy="40" r="36"></circle>
+              <circle class="fg" id="progressCircle" cx="40" cy="40" r="36"
+                stroke-dasharray="226" stroke-dashoffset="226"></circle>
+            </svg>
+            <div class="progress-percent" id="progressPercent">0%</div>
+          </div>
+          <div class="progress-text">正在生成视频...</div>
+          <div class="progress-sub" id="progressSub">预估剩余 45秒</div>
+        </div>
+        <!-- Result State (hidden by default) -->
+        <div id="previewResult" style="display: none;">
+          <div class="preview-video" style="background: linear-gradient(135deg, #1a1a2e, #533483, #e94560, #fdcb6e);">
+            <div class="video-controls">
+              <button>▶</button>
+              <div class="video-progress"><div class="video-progress-fill"></div></div>
+              <span class="video-time">0:02 / 0:05</span>
+              <button>⛶</button>
+            </div>
+          </div>
+          <div class="action-btns">
+            <button class="btn-action primary-action">⬇ 下载</button>
+            <button class="btn-action">🔗 分享</button>
+            <button class="btn-action">❤ 收藏</button>
+            <button class="btn-action">🔄 重生成</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE 3: User Center ========== -->
+<div id="page-user" class="page">
+  <div class="user-page">
+    <!-- Profile Card -->
+    <div class="profile-card">
+      <div class="profile-avatar">U</div>
+      <div class="profile-info">
+        <div class="profile-name">创意探索者</div>
+        <div class="profile-id">ID: JM20240001</div>
+        <div class="profile-bio">用AI描绘想象，让每个灵感都有画面 ✦</div>
+      </div>
+      <div class="profile-actions">
+        <button class="btn-outline">✏️ 编辑资料</button>
+        <button class="btn-outline">⚙️ 设置</button>
+      </div>
+    </div>
+
+    <!-- Membership Card -->
+    <div class="member-card">
+      <div class="member-info">
+        <span class="member-badge">👑 专业会员</span>
+        <div class="member-detail">
+          <h3>即梦AI专业版</h3>
+          <p>有效期至 2025.12.31</p>
+        </div>
+      </div>
+      <div class="member-usage">
+        <div class="member-usage-num">120</div>
+        <div class="member-usage-label">今日剩余次数 / 200次</div>
+        <div class="member-usage-bar"><div class="member-usage-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Stats Dashboard -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-card-icon">🎬</div>
+        <div class="stat-card-num">328</div>
+        <div class="stat-card-label">累计生成</div>
+        <div class="stat-card-change">↑ 12% 本周</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">⬇️</div>
+        <div class="stat-card-num">156</div>
+        <div class="stat-card-label">已下载</div>
+        <div class="stat-card-change">↑ 8% 本周</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">🔗</div>
+        <div class="stat-card-num">89</div>
+        <div class="stat-card-label">已分享</div>
+        <div class="stat-card-change">↑ 23% 本周</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">❤️</div>
+        <div class="stat-card-num">2.1k</div>
+        <div class="stat-card-label">获赞数</div>
+        <div class="stat-card-change">↑ 15% 本周</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this)">全部作品</button>
+      <button class="tab" onclick="switchTab(this)">收藏作品</button>
+      <button class="tab" onclick="switchTab(this)">生成中</button>
+      <button class="tab" onclick="switchTab(this)">创作数据</button>
+    </div>
+
+    <!-- Gallery Toolbar -->
+    <div class="gallery-toolbar">
+      <div class="gallery-view-toggle">
+        <button class="view-btn active">▦</button>
+        <button class="view-btn">☰</button>
+      </div>
+      <div class="gallery-sort">
+        排序：<select><option>最新优先</option><option>最旧优先</option></select>
+      </div>
+    </div>
+
+    <!-- Gallery Grid -->
+    <div class="gallery-grid">
+      <div class="gallery-item">
+        <div class="gallery-item-thumb" style="background: linear-gradient(135deg, #1a1a2e, #533483, #e94560);"></div>
+        <div class="gallery-item-overlay">
+          <button class="overlay-btn">▶</button>
+          <button class="overlay-btn">⬇</button>
+          <button class="overlay-btn">🔗</button>
+          <button class="overlay-btn">🗑</button>
+        </div>
+        <div class="gallery-item-info">
+          <div class="gallery-item-prompt">赛博朋克城市的雨夜，霓虹灯倒映在湿漉漉的街道上</div>
+          <div class="gallery-item-meta">
+            <span>5秒 · 16:9</span>
+            <span class="gallery-item-status status-done">已完成</span>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-item-thumb" style="background: linear-gradient(135deg, #00b894, #55efc4, #ffeaa7);"></div>
+        <div class="gallery-item-overlay">
+          <button class="overlay-btn">▶</button>
+          <button class="overlay-btn">⬇</button>
+          <button class="overlay-btn">🔗</button>
+          <button class="overlay-btn">🗑</button>
+        </div>
+        <div class="gallery-item-info">
+          <div class="gallery-item-prompt">一只小鹿在清晨的森林中漫步，阳光透过树叶洒下金色光斑</div>
+          <div class="gallery-item-meta">
+            <span>5秒 · 16:9</span>
+            <span class="gallery-item-status status-done">已完成</span>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-item-thumb" style="background: linear-gradient(135deg, #fdcb6e, #e17055, #d63031);"></div>
+        <div class="gallery-item-overlay">
+          <button class="overlay-btn">▶</button>
+          <button class="overlay-btn">⬇</button>
+          <button class="overlay-btn">🔗</button>
+          <button class="overlay-btn">🗑</button>
+        </div>
+        <div class="gallery-item-info">
+          <div class="gallery-item-prompt">一碗热气腾腾的日式拉面特写，筷子夹起面条</div>
+          <div class="gallery-item-meta">
+            <span>3秒 · 1:1</span>
+            <span class="gallery-item-status status-done">已完成</span>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-item-thumb" style="background: linear-gradient(135deg, #a29bfe, #6c5ce7, #fd79a8);"></div>
+        <div class="gallery-item-overlay">
+          <button class="overlay-btn">▶</button>
+          <button class="overlay-btn">⬇</button>
+          <button class="overlay-btn">🔗</button>
+          <button class="overlay-btn">🗑</button>
+        </div>
+        <div class="gallery-item-info">
+          <div class="gallery-item-prompt">古风仙侠场景，白衣剑客立于云端，仙鹤环绕</div>
+          <div class="gallery-item-meta">
+            <span>10秒 · 16:9</span>
+            <span class="gallery-item-status status-processing">生成中</span>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-item-thumb" style="background: linear-gradient(135deg, #0984e3, #74b9ff, #dfe6e9);"></div>
+        <div class="gallery-item-overlay">
+          <button class="overlay-btn">▶</button>
+          <button class="overlay-btn">⬇</button>
+          <button class="overlay-btn">🔗</button>
+          <button class="overlay-btn">🗑</button>
+        </div>
+        <div class="gallery-item-info">
+          <div class="gallery-item-prompt">深海水母在蓝色光线中缓缓漂浮，梦幻氛围</div>
+          <div class="gallery-item-meta">
+            <span>5秒 · 9:16</span>
+            <span class="gallery-item-status status-done">已完成</span>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-item-thumb" style="background: linear-gradient(135deg, #636e72, #2d3436, #636e72);"></div>
+        <div class="gallery-item-overlay">
+          <button class="overlay-btn">▶</button>
+          <button class="overlay-btn">⬇</button>
+          <button class="overlay-btn">🔗</button>
+          <button class="overlay-btn">🗑</button>
+        </div>
+        <div class="gallery-item-info">
+          <div class="gallery-item-prompt">黑白纪录片风格，老北京胡同里的日常生活</div>
+          <div class="gallery-item-meta">
+            <span>5秒 · 4:3</span>
+            <span class="gallery-item-status status-done">已完成</span>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-item-thumb" style="background: linear-gradient(135deg, #fd79a8, #e84393, #fdcb6e);"></div>
+        <div class="gallery-item-overlay">
+          <button class="overlay-btn">▶</button>
+          <button class="overlay-btn">⬇</button>
+          <button class="overlay-btn">🔗</button>
+          <button class="overlay-btn">🗑</button>
+        </div>
+        <div class="gallery-item-info">
+          <div class="gallery-item-prompt">蒸汽波风格的日落海滩，棕榈树剪影，粉紫天空</div>
+          <div class="gallery-item-meta">
+            <span>5秒 · 16:9</span>
+            <span class="gallery-item-status status-done">已完成</span>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-item-thumb" style="background: linear-gradient(135deg, #ffeaa7, #fab1a0, #ff7675);"></div>
+        <div class="gallery-item-overlay">
+          <button class="overlay-btn">▶</button>
+          <button class="overlay-btn">⬇</button>
+          <button class="overlay-btn">🔗</button>
+          <button class="overlay-btn">🗑</button>
+        </div>
+        <div class="gallery-item-info">
+          <div class="gallery-item-prompt">皮克斯3D风格的小机器人在大森林中探险</div>
+          <div class="gallery-item-meta">
+            <span>5秒 · 16:9</span>
+            <span class="gallery-item-status status-done">已完成</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== JavaScript ========== -->
+<script>
+// Page Switching
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.page === page);
+  });
+  window.scrollTo(0, 0);
+}
+
+// Tag Click
+function addTag(el) {
+  el.classList.toggle('active');
+  const textarea = document.getElementById('promptInput');
+  if (el.classList.contains('active')) {
+    const current = textarea.value.trim();
+    textarea.value = current + '，' + el.textContent;
+  }
+  updatePromptQuality();
+}
+
+// Style Selection
+function selectStyle(el) {
+  document.querySelectorAll('.style-item').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Param Selection
+function selectParam(el) {
+  const siblings = el.parentElement.querySelectorAll('.param-option');
+  siblings.forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Prompt Quality
+function updatePromptQuality() {
+  const textarea = document.getElementById('promptInput');
+  const count = textarea.value.length;
+  document.getElementById('charCount').textContent = count;
+
+  const fill = document.getElementById('qualityFill');
+  const text = document.getElementById('qualityText');
+
+  let quality, width, color;
+  if (count < 20) { quality = '弱'; width = 25; color = '#e74c3c'; }
+  else if (count < 50) { quality = '中'; width = 55; color = '#f39c12'; }
+  else { quality = '强'; width = 85; color = '#00b894'; }
+
+  fill.style.width = width + '%';
+  fill.style.background = color;
+  text.textContent = quality;
+  text.style.color = color;
+}
+
+// Generation Simulation
+function startGeneration() {
+  const btn = document.getElementById('genBtn');
+  const empty = document.getElementById('previewEmpty');
+  const progress = document.getElementById('previewProgress');
+  const result = document.getElementById('previewResult');
+  const circle = document.getElementById('progressCircle');
+  const percent = document.getElementById('progressPercent');
+  const sub = document.getElementById('progressSub');
+
+  // Show progress
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> 生成中...';
+  empty.style.display = 'none';
+  result.style.display = 'none';
+  progress.style.display = 'flex';
+
+  let p = 0;
+  const total = 226; // circumference
+  const interval = setInterval(() => {
+    p += Math.random() * 5 + 1;
+    if (p > 100) p = 100;
+
+    const offset = total - (total * p / 100);
+    circle.style.strokeDashoffset = offset;
+    percent.textContent = Math.round(p) + '%';
+
+    const remaining = Math.round((100 - p) / 3);
+    sub.textContent = remaining > 0 ? `预估剩余 ${remaining}秒` : '即将完成...';
+
+    if (p >= 100) {
+      clearInterval(interval);
+      setTimeout(() => {
+        progress.style.display = 'none';
+        result.style.display = 'block';
+        btn.disabled = false;
+        btn.innerHTML = '✦ 生成视频';
+      }, 500);
+    }
+  }, 200);
+}
+
+// Tab Switching
+function switchTab(el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Init
+updatePromptQuality();
+</script>
+</body>
+</html>
